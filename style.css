@@ -200,19 +200,16 @@ main{width:calc(100% - 40px);max-width:480px;flex:1;position:relative;z-index:2;
   position: absolute;
   left: calc(50% - 50vw);
   width: 100vw;
-  height: 8px;
+  height: 12px;
   background: color-mix(in srgb, var(--ink) 30%, transparent);
-  -webkit-mask: url("assets/postage-ripples.svg?v=3") repeat-x left top / 44px 8px;
-  mask: url("assets/postage-ripples.svg?v=3") repeat-x left top / 44px 8px;
+  -webkit-mask: url("assets/postage-ripples.svg?v=4") repeat-x left top / 32px 12px;
+  mask: url("assets/postage-ripples.svg?v=4") repeat-x left top / 32px 12px;
   pointer-events: none;
 }
 
-.recent-news::before { top: -4px; }
+.recent-news::before { top: -6px; }
 
-.recent-news::after {
-  bottom: -4px;
-  transform: scaleY(-1);
-}
+.recent-news::after { bottom: -6px; }
 
 .recent-news-heading {
   display: flex;
