@@ -210,7 +210,7 @@
   if (newsEntries.length) {
     $('#recent-news-list').innerHTML = newsEntries
       .sort((a, b) => b.date.localeCompare(a.date))
-      .slice(0, 3)
+      .slice(0, 4)
       .map(item => renderNewsItem(item, `${item.month} ${item.year}`))
       .join('');
     $('.recent-news').hidden = false;
@@ -258,12 +258,11 @@
   const teaching = content.teaching;
   $('#teaching-count').textContent = String(teaching.sessions.length).padStart(2, '0');
   $('#teaching-records').innerHTML = `
-    <h2 class="record-title teaching-heading">${escape(teaching.heading)}</h2>
     <ul class="activity-records teaching-sessions" role="list">
       ${teaching.sessions.map(({ title, date, month, format, location }) => `
         <li class="activity-record">
           <p class="record-date"><span><time datetime="${escape(date)}">${escape(month)}</time> · ${[format, location].filter(Boolean).map(escape).join(' · ')}</span></p>
-          <h3 class="record-title">${escape(title)}</h3>
+          <h2 class="record-title">${escape(title)}</h2>
         </li>`).join('')}
     </ul>`;
 

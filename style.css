@@ -188,7 +188,6 @@ main{width:calc(100% - 40px);max-width:480px;flex:1;position:relative;z-index:2;
 
 .recent-news {
   position: relative;
-  max-width: 760px;
   margin: 24px auto 0;
   padding: clamp(34px, 4vw, 46px) 0;
   text-align: left;
@@ -230,7 +229,7 @@ main{width:calc(100% - 40px);max-width:480px;flex:1;position:relative;z-index:2;
 .recent-news .news-item {
   grid-template-columns: 68px minmax(0, 1fr);
   gap: 12px;
-  padding: 12px 0;
+  padding: 10px 0;
   border-color: var(--line);
 }
 
@@ -241,10 +240,21 @@ main{width:calc(100% - 40px);max-width:480px;flex:1;position:relative;z-index:2;
 
 .recent-news .news-month { white-space: nowrap; }
 
-.teaching-heading {
-  margin: 0;
-  padding: 8px 0 10px;
-  border-bottom: 1px solid var(--line);
+.recent-news .news-item-body { font-size: 14px; line-height: 1.65; }
+
+.recent-news .news-item-body p { display: inline; font: inherit; }
+
+.recent-news .news-actions {
+  display: inline-flex;
+  gap: 8px;
+  margin: 0 0 0 .65em;
+}
+
+.recent-news .news-link { font-size: 11px; }
+
+@media (min-width: 1200px) {
+  .recent-news .news-item { grid-template-columns: 64px minmax(0, 1fr); }
+  .recent-news .news-item-body { font-size: 13.5px; }
 }
 
 .teaching-sessions .activity-record {
