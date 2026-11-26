@@ -157,6 +157,7 @@
   const newsSource = document.createElement('div');
   newsSource.innerHTML = content.news;
   const months = {Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};
+  const newsEntries = [];
   $$('h4', newsSource).forEach((heading, index) => {
     const year = heading.textContent.trim();
     const list = heading.nextElementSibling;
@@ -183,14 +184,27 @@
       const actions = $$('a', text).map(link => {
         const label = link.textContent.replace(/[()]/g, '').trim();
         const title = label === 'Link' ? 'Read more' : label === 'Project Page' ? 'Project page' : label;
-        const action = `<a class="news-link" href="${escape(link.href)}" ${external}>${escape(title)}</a>`;
+        const href = link.getAttribute('href');
+        const action = href.startsWith('#')
+          ? `<a class="news-link" href="${escape(href)}">${escape(title)}</a>`
+          : `<a class="news-link" href="${escape(link.href)}" ${external}>${escape(title)}</a>`;
         link.remove();
         return action;
       }).join('');
-      return `<li class="news-item"><time class="news-month" datetime="${year}-${months[month]}">${month}</time><div class="news-item-body"><p>${text.innerHTML.trim()}</p>${actions ? `<div class="news-actions">${actions}</div>` : ''}</div></li>`;
+      const date = `${year}-${months[month]}`;
+      newsEntries.push({ date, month, year, summary: entry.dataset.summary || text.textContent.trim() });
+      return `<li class="news-item"><time class="news-month" datetime="${date}">${month}</time><div class="news-item-body"><p>${text.innerHTML.trim()}</p>${actions ? `<div class="news-actions">${actions}</div>` : ''}</div></li>`;
     }).join('') + '</ul>';
     $('#news-panels').append(panel);
   });
+  if (newsEntries.length) {
+    $('#recent-news-list').innerHTML = newsEntries
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, 3)
+      .map(({ date, month, year, summary }) => `<li><time datetime="${date}">${month} ${year}</time><span>${escape(summary)}</span></li>`)
+      .join('');
+    $('.recent-news').hidden = false;
+  }
 
   for (const id of ['education', 'work-experience', 'awards']) {
     const panel = document.createElement('div');
@@ -230,6 +244,19 @@
     else if (id === 'work-experience') $('#experience-records').innerHTML = panel.innerHTML;
     else $('#activity-panels').append(panel);
   }
+
+  const teaching = content.teaching;
+  $('#teaching-count').textContent = String(teaching.sessions.length).padStart(2, '0');
+  $('#teaching-records').innerHTML = `
+    <h2 class="record-title teaching-heading">${escape(teaching.heading)}</h2>
+    <ul class="activity-records teaching-sessions" role="list">
+      ${teaching.sessions.map(({ title, date, month, format, location }) => `
+        <li class="activity-record">
+          <p class="record-date"><span><time datetime="${escape(date)}">${escape(month)}</time> · ${[format, location].filter(Boolean).map(escape).join(' · ')}</span></p>
+          <h3 class="record-title">${escape(title)}</h3>
+        </li>`).join('')}
+    </ul>`;
+
   function appendActivityPanel(id, markup) {
     const panel = document.createElement('div');
     panel.id = 'panel-' + id;
@@ -322,13 +349,15 @@
       }
     });
   }
-  const aliases = {publications:'research',journey:'activities',education:'background',experience:'background','work-experience':'background',awards:'activities',projects:'activities',skills:'activities'};
+  const backgroundAliases = {education:'education',experience:'experience','work-experience':'experience',teaching:'teaching'};
+  const aliases = {publications:'research',journey:'activities',awards:'activities',projects:'activities',skills:'activities'};
   const activityAliases = {journey:'awards',awards:'awards',projects:'projects',skills:'skills'};
   function route(initial = false) {
     let hash = location.hash.slice(1) || 'about';
     const requestedPaper = hash.startsWith('paper/') ? hash.slice(6) : null;
     const paper = requestedPaper && content.publications.some(p => p.slug === requestedPaper) ? requestedPaper : null;
-    const viewId = requestedPaper ? (paper ? 'paper' : 'research') : (aliases[hash] || hash);
+    const backgroundTab = Object.hasOwn(backgroundAliases, hash) ? backgroundAliases[hash] : null;
+    const viewId = requestedPaper ? (paper ? 'paper' : 'research') : (backgroundTab ? 'background' : aliases[hash] || hash);
     const view = $('.view#' + (['about','research','news','background','activities','paper'].includes(viewId) ? viewId : 'about'));
     const previousView = $$('.view').find(s => !s.hidden);
     $$('.view').forEach(s => { s.hidden = s !== view; });
@@ -338,7 +367,7 @@
     more.classList.toggle('active', ['background','activities'].includes(view.id));
     more.open = false;
     updateNavigationGlass(!initial);
-    if (['education','experience','work-experience'].includes(hash)) selectTab($('.background-tabs'), hash === 'education' ? 'education' : 'experience');
+    if (backgroundTab) selectTab($('.background-tabs'), backgroundTab);
     if (activityAliases[hash]) selectTab($('.activity-tabs'), activityAliases[hash]);
     if (paper) renderPaper(paper);
     document.title = view.id === 'about' ? 'Jongmin Gim — Computer Vision & Generative AI' : `${paper ? content.publications.find(p => p.slug === paper)?.title || 'Research' : ({research:'Research',news:'News',background:'Education & Experience',activities:'Academic Activities'})[view.id]} — Jongmin Gim`;
