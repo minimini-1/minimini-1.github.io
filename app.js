@@ -261,8 +261,9 @@
     <ul class="activity-records teaching-sessions" role="list">
       ${teaching.sessions.map(({ title, date, month, format, location }) => `
         <li class="activity-record">
-          <p class="record-date"><span><time datetime="${escape(date)}">${escape(month)}</time> · ${[format, location].filter(Boolean).map(escape).join(' · ')}</span></p>
           <h2 class="record-title">${escape(title)}</h2>
+          <p class="record-description">${[location, format].filter(Boolean).map(escape).join(' · ')}</p>
+          <p class="record-date"><time datetime="${escape(date)}">${escape(month)}</time></p>
         </li>`).join('')}
     </ul>`;
 
