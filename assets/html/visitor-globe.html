@@ -12,6 +12,7 @@
       html[data-theme="dark"], html[data-theme="dark"] body { background: #26292b; }
       html[data-theme="dark"] .visitor-map-embed { filter: invert(1) hue-rotate(180deg) brightness(1.5) saturate(.65); mix-blend-mode: lighten; }
       .visitor-globe {
+        position: relative;
         width: 230px;
         height: 170px;
         padding-top: 36px;
@@ -22,13 +23,46 @@
         transform: scale(0.7565789474);
         transform-origin: top left;
       }
+      .visitor-map-status:not([hidden]) {
+        position: absolute;
+        inset: 36px 0 auto;
+        display: grid;
+        place-content: center;
+        height: 112px;
+        margin: 0;
+        color: #687278;
+        font: 12px/1.5 system-ui, sans-serif;
+        text-align: center;
+      }
+      html[data-theme="dark"] .visitor-map-status { color: #c2c8cb; }
     </style>
   </head>
   <body>
     <div class="visitor-globe">
+      <p class="visitor-map-status" role="status">Loading visitor map…</p>
       <div class="visitor-map-embed">
         <script type="text/javascript" id="mapmyvisitors" src="https://mapmyvisitors.com/map.js?cl=c8ccca&amp;w=a&amp;t=n&amp;d=yR-YRrxhCRNyvlJEqG5SZnOQRGyvjHdv7512OHUL02M&amp;co=f7f7f2&amp;cmo=4f6d7d&amp;cmn=718879"></script>
       </div>
     </div>
+    <script>
+      (() => {
+        const embed = document.querySelector('.visitor-map-embed');
+        const status = document.querySelector('.visitor-map-status');
+        const observer = new MutationObserver(checkMap);
+        const timeout = window.setTimeout(() => {
+          status.textContent = 'Visitor map unavailable';
+        }, 7000);
+
+        function checkMap() {
+          if (!embed.querySelector('.mapmyvisitors-map')) return;
+          status.hidden = true;
+          window.clearTimeout(timeout);
+          observer.disconnect();
+        }
+
+        observer.observe(embed, { childList: true, subtree: true });
+        checkMap();
+      })();
+    </script>
   </body>
 </html>

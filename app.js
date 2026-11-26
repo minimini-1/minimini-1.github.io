@@ -158,6 +158,16 @@
   newsSource.innerHTML = content.news;
   const months = {Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};
   const newsEntries = [];
+  function renderNewsItem({ date, body, actions }, dateLabel) {
+    return `<li class="news-item">
+      <time class="news-month" datetime="${date}">${dateLabel}</time>
+      <div class="news-item-body">
+        <p>${body}</p>
+        ${actions ? `<div class="news-actions">${actions}</div>` : ''}
+      </div>
+    </li>`;
+  }
+
   $$('h4', newsSource).forEach((heading, index) => {
     const year = heading.textContent.trim();
     const list = heading.nextElementSibling;
@@ -191,9 +201,9 @@
         link.remove();
         return action;
       }).join('');
-      const date = `${year}-${months[month]}`;
-      newsEntries.push({ date, month, year, summary: entry.dataset.summary || text.textContent.trim() });
-      return `<li class="news-item"><time class="news-month" datetime="${date}">${month}</time><div class="news-item-body"><p>${text.innerHTML.trim()}</p>${actions ? `<div class="news-actions">${actions}</div>` : ''}</div></li>`;
+      const item = { date: `${year}-${months[month]}`, month, year, body: text.innerHTML.trim(), actions };
+      newsEntries.push(item);
+      return renderNewsItem(item, month);
     }).join('') + '</ul>';
     $('#news-panels').append(panel);
   });
@@ -201,7 +211,7 @@
     $('#recent-news-list').innerHTML = newsEntries
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, 3)
-      .map(({ date, month, year, summary }) => `<li><time datetime="${date}">${month} ${year}</time><span>${escape(summary)}</span></li>`)
+      .map(item => renderNewsItem(item, `${item.month} ${item.year}`))
       .join('');
     $('.recent-news').hidden = false;
   }
@@ -352,6 +362,15 @@
   const backgroundAliases = {education:'education',experience:'experience','work-experience':'experience',teaching:'teaching'};
   const aliases = {publications:'research',journey:'activities',awards:'activities',projects:'activities',skills:'activities'};
   const activityAliases = {journey:'awards',awards:'awards',projects:'projects',skills:'skills'};
+
+  const visitorFrame = $('.visitor-block iframe');
+  function loadVisitorMap() {
+    if (document.body.dataset.view === 'about' && !visitorFrame.hasAttribute('src')) {
+      visitorFrame.src = visitorFrame.dataset.src;
+    }
+  }
+  window.addEventListener('load', loadVisitorMap, { once: true });
+
   function route(initial = false) {
     let hash = location.hash.slice(1) || 'about';
     const requestedPaper = hash.startsWith('paper/') ? hash.slice(6) : null;
@@ -363,6 +382,7 @@
     $$('.view').forEach(s => { s.hidden = s !== view; });
     $$('.glass-nav a').forEach(a => { const active = a.hash === '#' + (paper ? 'research' : view.id); a.classList.toggle('active', active); if (active) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
     document.body.dataset.view = view.id;
+    if (document.readyState === 'complete') loadVisitorMap();
     const more = $('.nav-more');
     more.classList.toggle('active', ['background','activities'].includes(view.id));
     more.open = false;
