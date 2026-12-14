@@ -19,7 +19,6 @@
 :root[data-theme=dark] :is(.social-links a,.text-link,.paper-links a,.news-link,.back-link):hover{color:#f4f7f8;background:var(--hover)}
 :root[data-theme=dark] .button{color:#d7e4ec;border-color:#8297a3}
 :root[data-theme=dark] .button:hover{background:var(--hover);border-color:#bdd1dd}
-:root[data-theme=dark] .status-dot{background:#a3b8c4;box-shadow:0 0 0 4px #a3b8c415}
 :root[data-theme=dark] .portrait-frame{border-color:#68757c;background:#ffffff0a}
 :root[data-theme=dark] .visitor-block{border-color:var(--line)}
 :root[data-theme=dark] :is(.publication-card,.project-card,.skill-card){background:var(--surface);border-color:var(--line)}
