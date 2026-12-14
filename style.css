@@ -83,7 +83,15 @@ main{width:calc(100% - 40px);max-width:480px;flex:1;position:relative;z-index:2;
 .about-view::before,
 .section-heading::before,
 .paper-heading::before {
-  background-image: linear-gradient(180deg, color-mix(in srgb, var(--paper) 42%, transparent), transparent);
+  --header-gradient: linear-gradient(180deg, color-mix(in srgb, var(--paper) 42%, transparent), transparent);
+  background-image: var(--header-gradient);
+}
+
+#research .section-heading::before {
+  background-image:
+    radial-gradient(ellipse 48% 105% at 96% 4%, #b1a0ed60, transparent 100%),
+    radial-gradient(ellipse 47% 110% at 83% 94%, #82bdf15c, transparent 100%),
+    var(--header-gradient);
 }
 
 .about-view::after,.content-view:not(.paper-view) .section-heading::after{background-image:var(--header-art);background-repeat:no-repeat;background-position:right bottom;background-size:max(100vw,900px) 340px;opacity:.8}
