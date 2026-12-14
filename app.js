@@ -116,7 +116,7 @@
       { ...start, transform: 'scaleY(1)' },
       { ...finish, left: (end.left - stretch / 2 + Math.sign(distance) * 3) + 'px', width: (end.width + stretch) + 'px', transform: 'scaleY(.96)', offset: .72 },
       { ...finish, transform: 'scaleY(1)' }
-    ], { duration: 600, easing: 'cubic-bezier(.22,.8,.2,1)' });
+    ], { duration: 700, easing: 'cubic-bezier(.22,.8,.2,1)' });
   }
   let navigationResize;
   function resizeNavigationGlass() {
