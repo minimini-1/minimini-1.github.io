@@ -141,12 +141,16 @@
   const badge = p => p.slug === 'infinite-story' ? '<span class="paper-badge">Oral</span>' : p.slug === 'style_editor' ? '<span class="paper-badge">Highlight</span>' : '';
   const paperLinks = p => p.links.map((l, i) => `<a href="${escape(l.url)}" ${external}>${['PDF', 'DOI', 'NeurIPS', 'OpenReview'].includes(l.label) ? escape(l.label) : i === 0 ? 'Paper' : 'Project page'}</a>`).join('');
 
+  function publicationCard(p, heading) {
+    return `<article class="publication-card">
+      ${p.image ? `<a class="paper-image" href="#paper/${p.slug}" data-paper="${p.slug}" aria-label="Read ${escape(p.title)}"><img src="assets/${p.image}" alt="${escape(p.imageAlt || `Visual overview of ${p.title}`)}" loading="lazy"></a>` : '<div class="paper-image paper-image-empty">Preview coming soon</div>'}
+      <div class="paper-body"><p class="paper-venue">${venueShort(p)} ${badge(p)}</p><${heading} class="paper-title"><a href="#paper/${p.slug}" data-paper="${p.slug}">${escape(p.title)}</a></${heading}><p class="paper-authors">${p.authors}</p><div class="paper-links">${paperLinks(p)}<a href="#paper/${p.slug}" data-paper="${p.slug}">Details</a></div></div>
+    </article>`;
+  }
+
   function renderPublications() {
     const papers = content.publications.filter(p => activeYear === 'all' || venueShort(p).includes(activeYear));
-    $('#publication-grid').innerHTML = papers.map(p => `<article class="publication-card">
-      ${p.image ? `<a class="paper-image" href="#paper/${p.slug}" data-paper="${p.slug}" aria-label="Read ${escape(p.title)}"><img src="assets/${p.image}" alt="${escape(p.imageAlt || `Visual overview of ${p.title}`)}" loading="lazy"></a>` : '<div class="paper-image paper-image-empty" aria-hidden="true"><span>Preview coming soon</span></div>'}
-      <div class="paper-body"><p class="paper-venue">${venueShort(p)} ${badge(p)}</p><h2 class="paper-title"><a href="#paper/${p.slug}" data-paper="${p.slug}">${escape(p.title)}</a></h2><p class="paper-authors">${p.authors}</p><div class="paper-links">${paperLinks(p)}<a href="#paper/${p.slug}" data-paper="${p.slug}">Details</a></div></div>
-    </article>`).join('');
+    $('#publication-grid').innerHTML = papers.map(p => publicationCard(p, 'h2')).join('');
     $('#research-status').textContent = `${papers.length} publications shown${activeYear === 'all' ? '' : ' for ' + activeYear}.`;
   }
   $$('.research-year').forEach(button => {
@@ -154,6 +158,12 @@
     $('.year-count', button).textContent = String(count).padStart(2, '0');
   });
   renderPublications();
+  const recentPapers = content.publications.slice(0, 3);
+  if (recentPapers.length) {
+    $('#recent-publications-grid').innerHTML = recentPapers.map(p => publicationCard(p, 'h3')).join('');
+    $('.recent-publications').hidden = false;
+  }
+
   const newsSource = document.createElement('div');
   newsSource.innerHTML = content.news;
   const months = {Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};
